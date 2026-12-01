@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metadata Stripper</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+    <div id="inputarea">
+        <label class="text" id="headertext">Upload files here</label>
+
+        <br>
+
+        <input type="file" accept=".jpeg, .png,.jpg" id="file">
+
+        <br>
+        <button class = "button" id="getbutton">Show metadata</button>
+
+        <button class="button" id="strip"> Strip Metadata </button>
+
+
+
+
+
+        <button class="button" id="download">
+            <i class="fa-solid fa-download" id="icon"></i>
+            <label>Stripped metadata file</label>
+        </button>
+
+    </div>
+
+    <div id="overlay">
+        
+        <div id="popup">
+
+            <button id="closebutton">X</button>
+
+            <img id="preview" style="display: none;">
+
+
+
+            <pre class="metatext" id="metadata"></pre>
+        
+        </div>
+
+
+        <div id="popup2">
+
+            
+            <button id="closebutton2">X</button>
+
+            <div id="sizecomparison">
+
+             <div class="sizecard">
+                    <h3>Original Image</h3>
+                    <p id="originalsize"></p>
+                </div>
+
+            <div class="sizecard">
+                <h3>Stripped Image</h3>
+                <p id="strippedsize"></p>
+            </div>
+
+            </div>
+
+
+        </div>
+
+
+
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
+    <script src="script.js"></script>
+
+
+</body>
+
+
+</html>
