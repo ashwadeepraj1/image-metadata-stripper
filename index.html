@@ -14,9 +14,11 @@
 
         <br>
 
-        <input type="file" accept=".jpeg, .png,.jpg" id="file">
+        <input type="file" accept=".jpeg, .png,.jpg" id="file" multiple>
+        <button class="button" id="clear">Clear files</button>
 
         <br>
+  
         <button class = "button" id="getbutton">Show metadata</button>
 
         <button class="button" id="strip"> Strip Metadata </button>
@@ -27,7 +29,7 @@
 
         <button class="button" id="download">
             <i class="fa-solid fa-download" id="icon"></i>
-            <label>Stripped metadata file</label>
+            Stripped metadata files
         </button>
 
     </div>
@@ -72,7 +74,9 @@
 
 
     </div>
+
     
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
     <script src="script.js"></script>
 

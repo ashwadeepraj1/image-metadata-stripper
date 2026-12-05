@@ -12,15 +12,20 @@ let stripbutton = document.getElementById("strip");
 
 let download = document.getElementById("download");
 
-let previewbutton = document.getElementById("previewbutton");
+
 let preview = document.getElementById("preview");
 
 let popup = document.getElementById("popup");
 let popup2 = document.getElementById("popup2");
 
+let clear = document.getElementById("clear");
+
+
+
 let sizecomp = document.getElementById("sizecomp");
 
 let strippedblob = null;
+let downloadName = "";
 
 let originalsize = document.getElementById("originalsize");
 let strippedsize = document.getElementById("strippedsize");
@@ -44,37 +49,50 @@ button.addEventListener("click", async function() {
 
 
 
+    let output = "";
+
     try {
 
-        let data = await exifr.parse(uploadedFile);
+        let i =0;
+        let count = 1;
 
-        let image = await createImageBitmap(uploadedFile);
+        while (i<file.files.length){
 
-        let width = image.width;
-        let height = image.height;
+            uploadedFile = file.files[i];
 
-        image.close();
+            let data = await exifr.parse(uploadedFile);
 
-        let output = 
-        "File Name: " + uploadedFile.name + "\n" +
-        "File Type: " + uploadedFile.type + "\n" +
-        "File Size: " + (uploadedFile.size / 1024).toFixed(2) + " KB\n" +
-        "Image Width: " + width + " px\n" +
-        "Image Height: " + height + " px\n\n" +
-        "EXIF METADATA\n";
+            let image = await createImageBitmap(uploadedFile);
 
-        if (data) {
-            for (let key in data) {
-                if (data[key] !== undefined && data[key] !== null) {
-                    output += key + ": " + data[key] + "\n";
+            let height = image.height;
+            let width = image.width;
+
+            output += "File " + count + " Metadata: \n" + 
+            "File Name: " + uploadedFile.name + "\n" +
+            "File Type: " + uploadedFile.type + "\n" +
+            "File Size: " + (uploadedFile.size / 1024).toFixed(2) + " KB\n" +
+            "Image Width: " + width + " px\n" +
+            "Image Height: " + height + " px\n\n" +
+            "EXIF METADATA\n";
+
+            if (data) {
+                for (let key in data) {
+                    if (data[key] !== undefined && data[key] !== null) {
+                        output += key + ": " + data[key] + "\n";
+                    }
                 }
+            } else {
+                output += "No EXIF metadata found.";
             }
-        } else {
-            output += "No EXIF metadata found.";
+
+            output+= "\n-------------------------------------------\n"
+            
+            count++;
+            i++;
+
         }
 
         metadata.textContent = output;
-   
     }
     catch(error) {
         metadata.textContent = "Error extracting metadata";
@@ -82,6 +100,15 @@ button.addEventListener("click", async function() {
     }
 
 });
+
+clear.addEventListener("click", function(){
+
+    file.value = "";
+
+});
+
+
+
 
 
 closebutton.addEventListener("click", function() {
@@ -109,46 +136,95 @@ stripbutton.addEventListener("click", async function(){
         return;
     }
 
-    overlay.style.display = "flex";
-
-    popup2.style.display = "block";
+    
 
 
-    let uploadedfile = file.files[0];
-
-    let image = await  createImageBitmap(uploadedfile);
-
-    let canvas = document.createElement("canvas");
-
-    canvas.width = image.width;
-    canvas.height = image.height;
-
-    let ctx = canvas.getContext("2d");
-
-    ctx.drawImage(image, 0,0);
+    
+    let zip = new JSZip();
 
 
-    image.close();
+    let count = 1;
 
-    strippedblob = await new Promise(resolve => {
-            canvas.toBlob(resolve, uploadedfile.type, 0.95);
-    });
+    if (file.files.length>1){
+
+        for (let uploadedfile of file.files){
+
+            let image = await  createImageBitmap(uploadedfile);
+
+            let canvas = document.createElement("canvas");
+
+            canvas.width = image.width;
+            canvas.height = image.height;
+
+            let ctx = canvas.getContext("2d");
+
+            ctx.drawImage(image, 0,0);
 
 
+            image.close();
 
+            let blob = await new Promise(resolve => {
+                    canvas.toBlob(resolve, uploadedfile.type, 0.95);
+
+            
+            zip.file(count+"_stripped" + uploadedfile.name, strippedblob);
+
+            count++;
+
+        });
+        }
+
+        strippedblob = await zip.generateAsync({
+
+            type: "blob"
+
+        });
+
+        downloadname = "stripped_files.zip";
+
+        
+
+    }
+
+    else{
+
+        overlay.style.display = "flex";
+
+        popup2.style.display = "block";
+
+        let uploadedfile = file.files[0];
+
+        let image = await  createImageBitmap(uploadedfile);
+
+        let canvas = document.createElement("canvas");
+
+        canvas.width = image.width;
+        canvas.height = image.height;
+
+        let ctx = canvas.getContext("2d");
+
+        ctx.drawImage(image, 0,0);
+
+
+        image.close();
+
+        strippedblob =  await new Promise(resolve => {
+                canvas.toBlob(resolve, uploadedfile.type, 0.95);
+        });
+
+        downloadname = "stripped_" + file.files[0].name;
+
+        originalsize.textContent = 
+        "Uploaded File Size: " + (uploadedfile.size / 1024).toFixed(2) + " KB\n"
+
+        strippedsize.textContent = 
+        "Stripped File Size: " + (strippedblob.size/1024).toFixed(2) + "KB\n";
+    }
 
 
     download.style.display = "flex";
     preview.style.display = "none";
 
-
-
-
-    originalsize.textContent = 
-    "Uploaded File Size: " + (uploadedfile.size / 1024).toFixed(2) + " KB\n"
-
-    strippedsize.textContent = 
-    "Stripped File Size: " + (strippedblob.size/1024).toFixed(2) + "KB\n";
 
 
 });
@@ -168,30 +244,6 @@ file.addEventListener("change", function() {
     strippedblob = null;
 });
 
-
-previewbutton.addEventListener("click", function(){
-
-
-
-    if (file.files.length == 0) {
-        alert("Upload an image first!");
-        return;
-    }
-
-    overlay.style.display = "flex";
-
-    let previewfile = file.files[0];
-
-    let url = URL.createObjectURL(previewfile);
-
-    preview.src = url;
-
-    preview.style.display = "block";
-
-
-
-});
-
 download.addEventListener("click", function(){
 
 
@@ -203,7 +255,7 @@ download.addEventListener("click", function(){
     let a = document.createElement("a");
 
     a.href = url;
-    a.download = "stripped"+ file.files[0].name;
+    a.download = downloadname;
 
 
     a.click();
